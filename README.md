@@ -20,16 +20,21 @@ JSON-Schema-Enforcer-Proxy prompts a language model to produce structured data, 
 
 ## Features
 
-- **Automatic validation and repair** — validates each response and retries on failure
-- **Pydantic + JSON Schema** — load schemas from a Python class (`user.py:User`) or a JSON file (`schema.json`)
-- **Configurable retries** — set the maximum number of attempts
-- **Rich CLI** — single `enforce` command with progress output
+- **Automatic validation & repair** — validates each response against a JSON schema and automatically retries on failure
+- **Pydantic integration** — supports both Pydantic models and standard JSON schemas
+- **Flexible schema loading** — load schemas from Python classes or JSON files
+- **Configurable retries** — set the maximum number of validation attempts
+- **Rich CLI interface** — terminal output with progress indicators
 
 ## Quick start
 
 ```bash
 pip install json-schema-enforcer-proxy
+```
 
+### Basic usage
+
+```bash
 # Using a Pydantic model
 json-schema-enforcer-proxy enforce \
   --schema user.py:User \
@@ -42,20 +47,26 @@ json-schema-enforcer-proxy enforce \
   --prompt "Generate product information" \
   --api-key YOUR_API_KEY
 
-# Save the result to a file
+# Save output to a file
 json-schema-enforcer-proxy enforce \
   --schema user.py:User \
   --prompt "Generate user data" \
   --output result.json
 ```
 
-The API key can also come from `OPENAI_API_KEY`; `OPENAI_BASE_URL` and `OPENAI_MODEL` set the endpoint and model.
+### Environment variables
+
+```bash
+export OPENAI_API_KEY="your-api-key"
+export OPENAI_BASE_URL="https://api.openai.com/v1"  # Optional
+export OPENAI_MODEL="gpt-4"  # Optional
+```
 
 ## Usage
 
 ### Defining schemas
 
-Pydantic model (`user.py`):
+**Using Pydantic:**
 
 ```python
 from pydantic import BaseModel, EmailStr
@@ -66,7 +77,7 @@ class User(BaseModel):
     age: int
 ```
 
-JSON Schema file (`schema.json`):
+**Using JSON Schema:**
 
 ```json
 {
@@ -82,12 +93,12 @@ JSON Schema file (`schema.json`):
 
 ### CLI options
 
-- `--schema` — schema path (`user.py:User` or `schema.json`)
-- `--prompt` — prompt for the model
+- `--schema` — schema path (e.g., `user.py:User` or `schema.json`)
+- `--prompt` — prompt for AI generation
 - `--api-key` — OpenAI API key (or set `OPENAI_API_KEY`)
-- `--base-url` — API base URL (default `https://api.openai.com/v1`)
-- `--model` — model name (default `gpt-4`)
-- `--max-retries` — maximum retry attempts (default `3`)
+- `--base-url` — API base URL (default: OpenAI)
+- `--model` — model name (default: `gpt-4`)
+- `--max-retries` — maximum retry attempts (default: `3`)
 - `--output` — output file path
 
 ### Python API
@@ -96,12 +107,20 @@ JSON Schema file (`schema.json`):
 from json_schema_enforcer_proxy import SchemaEnforcer, AIClient, load_schema
 
 schema = load_schema("user.py:User")   # or "schema.json"
-client = AIClient(api_key="...", model="gpt-4")
+client = AIClient(api_key="...", base_url="https://api.openai.com/v1", model="gpt-4")
 enforcer = SchemaEnforcer(ai_client=client, max_retries=3)
 
 result = enforcer.enforce(schema=schema, prompt="Generate user data")
 print(result.success, result.attempts, result.data)
 ```
+
+## Tech stack
+
+- **Python 3.9+** — core language
+- **Pydantic 2.6+** — schema validation
+- **Typer** — CLI framework
+- **Rich** — terminal formatting
+- **OpenAI API** — AI model integration
 
 ## Development
 
@@ -110,6 +129,15 @@ poetry install
 poetry run pytest
 poetry run ruff check .
 ```
+
+## Related
+
+- [dsh-translate](https://github.com/PerryLink/dsh-translate) — the DSH plugin this project was ported into
+- [PerryLink](https://github.com/PerryLink) — the PerryLink DSH plugin family
+
+## Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 

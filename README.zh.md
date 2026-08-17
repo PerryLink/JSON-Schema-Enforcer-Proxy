@@ -20,16 +20,21 @@ JSON-Schema-Enforcer-Proxy 让语言模型生成结构化数据，依据 schema 
 
 ## 核心特性
 
-- **自动校验与修复** —— 校验每次响应，失败时自动重试
-- **Pydantic + JSON Schema** —— 从 Python 类（`user.py:User`）或 JSON 文件（`schema.json`）加载 schema
-- **可配置重试** —— 设置最大尝试次数
-- **Rich CLI** —— 单一 `enforce` 命令，带进度输出
+- **自动校验与修复** —— 依据 JSON schema 校验每次响应，失败时自动重试
+- **Pydantic 集成** —— 同时支持 Pydantic 模型与标准 JSON schema
+- **灵活的 schema 加载** —— 从 Python 类或 JSON 文件加载 schema
+- **可配置重试** —— 设置验证的最大重试次数
+- **Rich CLI 界面** —— 带进度指示器的终端输出
 
 ## 快速开始
 
 ```bash
 pip install json-schema-enforcer-proxy
+```
 
+### 基本使用
+
+```bash
 # 使用 Pydantic 模型
 json-schema-enforcer-proxy enforce \
   --schema user.py:User \
@@ -42,20 +47,26 @@ json-schema-enforcer-proxy enforce \
   --prompt "Generate product information" \
   --api-key YOUR_API_KEY
 
-# 将结果保存到文件
+# 保存输出到文件
 json-schema-enforcer-proxy enforce \
   --schema user.py:User \
   --prompt "Generate user data" \
   --output result.json
 ```
 
-API Key 也可通过 `OPENAI_API_KEY` 提供；`OPENAI_BASE_URL` 与 `OPENAI_MODEL` 用于设置端点与模型。
+### 环境变量
+
+```bash
+export OPENAI_API_KEY="your-api-key"
+export OPENAI_BASE_URL="https://api.openai.com/v1"  # 可选
+export OPENAI_MODEL="gpt-4"  # 可选
+```
 
 ## 使用指南
 
 ### 定义 schema
 
-Pydantic 模型（`user.py`）：
+**使用 Pydantic：**
 
 ```python
 from pydantic import BaseModel, EmailStr
@@ -66,7 +77,7 @@ class User(BaseModel):
     age: int
 ```
 
-JSON Schema 文件（`schema.json`）：
+**使用 JSON Schema：**
 
 ```json
 {
@@ -82,10 +93,10 @@ JSON Schema 文件（`schema.json`）：
 
 ### CLI 选项
 
-- `--schema` —— schema 路径（`user.py:User` 或 `schema.json`）
-- `--prompt` —— 发送给模型的提示词
+- `--schema` —— schema 路径（如 `user.py:User` 或 `schema.json`）
+- `--prompt` —— AI 生成的提示词
 - `--api-key` —— OpenAI API Key（或设置 `OPENAI_API_KEY`）
-- `--base-url` —— API 基础 URL（默认 `https://api.openai.com/v1`）
+- `--base-url` —— API 基础 URL（默认 OpenAI）
 - `--model` —— 模型名称（默认 `gpt-4`）
 - `--max-retries` —— 最大重试次数（默认 `3`）
 - `--output` —— 输出文件路径
@@ -96,12 +107,20 @@ JSON Schema 文件（`schema.json`）：
 from json_schema_enforcer_proxy import SchemaEnforcer, AIClient, load_schema
 
 schema = load_schema("user.py:User")   # 或 "schema.json"
-client = AIClient(api_key="...", model="gpt-4")
+client = AIClient(api_key="...", base_url="https://api.openai.com/v1", model="gpt-4")
 enforcer = SchemaEnforcer(ai_client=client, max_retries=3)
 
 result = enforcer.enforce(schema=schema, prompt="Generate user data")
 print(result.success, result.attempts, result.data)
 ```
+
+## 技术栈
+
+- **Python 3.9+** —— 核心语言
+- **Pydantic 2.6+** —— schema 验证
+- **Typer** —— CLI 框架
+- **Rich** —— 终端格式化
+- **OpenAI API** —— AI 模型集成
 
 ## 开发
 
@@ -110,6 +129,15 @@ poetry install
 poetry run pytest
 poetry run ruff check .
 ```
+
+## 相关项目
+
+- [dsh-translate](https://github.com/PerryLink/dsh-translate) —— 本项目被移植进的 DSH 插件
+- [PerryLink](https://github.com/PerryLink) —— PerryLink DSH 插件家族
+
+## 贡献
+
+欢迎贡献！请查看 [CONTRIBUTING.md](CONTRIBUTING.md) 了解指南。
 
 ## 许可证
 

@@ -1,6 +1,7 @@
 <div align="center">
 
 # JSON-Schema-Enforcer-Proxy
+[![Gitee](https://img.shields.io/badge/Gitee-mirror-c71d23?logo=gitee)](https://gitee.com/perrylink/json-schema-enforcer-proxy)
 
 **Automatically validate and repair AI-generated JSON against a schema for reliable structured output.**
 

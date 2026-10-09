@@ -29,7 +29,8 @@ JSON-Schema-Enforcer-Proxy 让语言模型生成结构化数据，依据 schema 
 ## 快速开始
 
 ```bash
-pip install json-schema-enforcer-proxy
+pip install "git+https://github.com/PerryLink/JSON-Schema-Enforcer-Proxy.git"
+# （PyPI 未发布，源码直装）
 ```
 
 ### 基本使用

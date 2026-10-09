@@ -30,7 +30,8 @@ JSON-Schema-Enforcer-Proxy prompts a language model to produce structured data, 
 ## Quick start
 
 ```bash
-pip install json-schema-enforcer-proxy
+pip install "git+https://github.com/PerryLink/JSON-Schema-Enforcer-Proxy.git"
+# (installs from source; not yet on PyPI)
 ```
 
 ### Basic usage

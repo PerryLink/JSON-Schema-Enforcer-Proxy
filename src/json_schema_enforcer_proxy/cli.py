@@ -11,6 +11,13 @@ from .schema_loader import load_schema
 app = typer.Typer(help="JSON Schema Enforcer Proxy - 自动修复 AI 生成的 JSON 格式错误")
 console = Console()
 
+
+@app.callback()
+def _callback():
+    """JSON Schema Enforcer Proxy 命令行工具"""
+    pass
+
+
 @app.command()
 def enforce(
     schema: str = typer.Option(..., help="Schema 路径 (例: user.py:User 或 schema.json)"),
@@ -48,6 +55,8 @@ def enforce(
             console.print(Panel(f"❌ 验证失败: {result.error}", title="失败"))
             raise typer.Exit(1)
 
+    except typer.Exit:
+        raise
     except Exception as e:
         console.print(f"[red]错误: {e}[/red]")
         raise typer.Exit(1)
